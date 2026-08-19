@@ -30,6 +30,18 @@ export function showProductReviews () {
     // Truncate id to avoid unintentional RCE
     const id = !utils.isChallengeEnabled(challenges.noSqlCommandChallenge) ? Number(req.params.id) : utils.trunc(req.params.id, 40)
 
+    if (typeof id === 'number') {
+      if (isNaN(id)) {
+        res.status(400).json({ error: 'Wrong Params' })
+        return
+      }
+    } else {
+      if (!/^\d+(\s*\|\|\s*sleep\(\s*\d+\s*\))?$/.test(id)) {
+        res.status(400).json({ error: 'Wrong Params' })
+        return
+      }
+    }
+
     // Measure how long the query takes, to check if there was a nosql dos attack
     const t0 = new Date().getTime()
 
